@@ -1,0 +1,46 @@
+'use strict';
+
+// 出力形式の唯一の定義。画面の選択肢も /api/config 経由でここから作る。
+// 形式を足すときは FORMATS に 1 行足すだけでよい。
+// streams: 取得するストリーム数 (進捗%の換算用。実際の本数は yt-dlp の出力で上書きされる)
+// args: yt-dlp への引数。クライアントには渡さない
+// 音声のみを取り出して codec に変換する
+const audio = (codec, quality) => [
+  '-f', 'bestaudio/best',
+  '--extract-audio', '--audio-format', codec,
+  ...(quality ? ['--audio-quality', quality] : []),
+];
+// 高さ h 以下の MP4。映像と音声が別なら結合する
+const mp4Height = (h) => [
+  '-f',
+  // <=? は高さ不明の形式も許容する。YouTube 以外は高さが無いことが多く、最後の /best が保険
+  `bestvideo[height<=?${h}][ext=mp4]+bestaudio[ext=m4a]/best[height<=?${h}][ext=mp4]/best[height<=?${h}]/best`,
+  '--merge-output-format', 'mp4',
+];
+
+const FORMATS = [
+  { value: 'mp4',     label: 'MP4 (1080p)',     group: 'video', streams: 2, args: mp4Height(1080) },
+  { value: 'mp4_720', label: 'MP4 (720p)',      group: 'video', streams: 2, args: mp4Height(720) },
+  { value: 'mp4_480', label: 'MP4 (480p)',      group: 'video', streams: 2, args: mp4Height(480) },
+  { value: 'mkv',     label: 'MKV',             group: 'video', streams: 2, args: ['-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mkv'] },
+  // best は再エンコードしない指定。変換時間がなく無劣化
+  { value: 'audio',   label: '音声 (無変換・最速)', group: 'audio', streams: 1, args: ['-f', 'bestaudio/best', '--extract-audio', '--audio-format', 'best'] },
+  { value: 'mp3',     label: 'MP3 (320kbps)',   group: 'audio', streams: 1, args: audio('mp3', '320K') },
+  { value: 'mp3_128', label: 'MP3 (128kbps)',   group: 'audio', streams: 1, args: audio('mp3', '128K') },
+  { value: 'wav',     label: 'WAV',             group: 'audio', streams: 1, args: audio('wav') },
+  { value: 'flac',    label: 'FLAC (ロスレス)', group: 'audio', streams: 1, args: audio('flac') },
+  { value: 'aac',     label: 'AAC',             group: 'audio', streams: 1, args: audio('aac') },
+  { value: 'opus',    label: 'Opus',            group: 'audio', streams: 1, args: audio('opus') },
+];
+
+const byValue = new Map(FORMATS.map((f) => [f.value, f]));
+
+// 未知の value は null (クライアント入力なので必ず検証に使う)
+const getFormat = (value) => byValue.get(value) || null;
+const DEFAULT_FORMAT = 'mp4';
+
+/** クライアントへ渡す情報 (yt-dlp 引数は含めない) */
+const publicFormats = () =>
+  FORMATS.map(({ value, label, group }) => ({ value, label, group }));
+
+module.exports = { getFormat, publicFormats, DEFAULT_FORMAT };

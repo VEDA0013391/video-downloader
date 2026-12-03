@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="ローカル専用のメディアダウンローダー (yt-dlp)。MP4、MP3、WAVなどに対応。">
+  <title>メディアダウンローダー</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- showToast() の表示先 -->
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <div class="container">
+    <header class="page-header">
+      <h1>Media Downloader</h1>
+      <div id="connection-status" class="connection-status">
+        <span class="status-dot status-disconnected"></span>
+        <span class="status-text">未接続</span>
+      </div>
+    </header>
+
+    <!-- URL の追加。画面上部に固定される (style.css の .add-bar) -->
+    <div class="add-bar">
+      <form id="add-form" autocomplete="off">
+        <label class="sr-only" for="url-input">動画・音声の URL</label>
+        <input type="text" id="url-input" placeholder="動画・音声の URL を貼り付け" required>
+        <label class="sr-only" for="format-select">デフォルト形式</label>
+        <select id="format-select"></select>
+        <button type="submit" id="add-button" class="btn btn-primary">リストに追加</button>
+      </form>
+    </div>
+
+    <!-- 状態の絞り込み・検索・一括操作。data-filter は list-view.js の STATUS_FILTERS のキー -->
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="状態で絞り込み">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">すべて <span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="waiting" aria-pressed="false">待機 <span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="active" aria-pressed="false">実行中 <span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="done" aria-pressed="false">完了 <span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="failed" aria-pressed="false">失敗 <span class="chip-count">0</span></button>
+      </div>
+      <input type="search" id="search-box" class="search-box" placeholder="タイトルで検索" aria-label="リストを検索">
+      <div class="bulk-actions">
+        <button type="button" id="download-all-button" class="btn btn-sm btn-primary">一括ダウンロード</button>
+        <button type="button" id="clear-completed-button" class="btn btn-sm">完了を削除</button>
+        <button type="button" id="clear-all-button" class="btn btn-sm btn-danger">すべて削除</button>
+      </div>
+    </div>
+
+    <!-- 項目の行は、list-view.js が #item-template から作って追加する -->
+    <ul id="request-list">
+      <li class="empty-list" id="empty-message">
+        URL を貼り付けて追加します。YouTube をはじめ、yt-dlp が対応するサイトの動画・音声、プレイリストに対応しています。
+      </li>
+      <li class="empty-list hidden" id="no-match-message">条件に合う項目がありません</li>
+    </ul>
+
+    <!-- 保存先モード (OUTPUT_DIR 指定時) のときだけ表示する -->
+    <p id="save-location" class="save-location hidden"></p>
+
+    <footer class="copyright">
+      <small>&copy; 2026 Ryo (Based on psannetwork)</small>
+    </footer>
+  </div>
+
+  <!-- 1 項目分の行。ボタンは data-action で識別し、list-view.js がまとめて受ける。
+       CSP でインライン JS は使えないので onclick は書かない -->
+  <template id="item-template">
+    <li class="item">
+      <div class="item-content">
+        <div class="item-thumbnail"><img alt="" loading="lazy"></div>
+        <div class="item-details">
+          <div class="item-header">
+            <div class="item-main">
+              <span class="item-title"></span>
+              <div class="item-info">
+                <span class="item-uploader"></span>
+                <span class="item-duration"></span>
+                <span class="item-stats"></span>
+              </div>
+              <div class="item-controls">
+                <select class="item-format-select" aria-label="形式"></select>
+                <span class="status-badge"></span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-primary" data-action="download"><span class="btn-label">ダウンロード</span></button>
+              <button type="button" class="btn btn-sm" data-action="stop"><span class="btn-label">停止</span></button>
+              <button type="button" class="btn btn-sm" data-action="remove">削除</button>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress"></div></div>
+          <div class="link-container"></div>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
