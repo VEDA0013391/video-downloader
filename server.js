@@ -22,10 +22,10 @@ const toolsStatus = checkTools();
 toolsStatus.then(({ ytdlp, ffmpeg, aria2c }) => {
   // aria2c が指定されていても無ければ標準のダウンローダーに戻す
   if (config.DOWNLOADER === 'aria2c' && !aria2c) {
-    console.warn('⚠ DOWNLOADER=aria2c ですが aria2c が見つかりません。標準のダウンローダーを使います');
+    console.warn(`⚠ aria2c が見つかりません (${config.ARIA2C_PATH})。標準のダウンローダーを使います`);
     config.DOWNLOADER = '';
   }
-  console.log(`保存先: ${config.OUTPUT_DIR || 'ブラウザ経由 (一時フォルダ)'} / 並列動画数 ${config.MAX_CONCURRENT_DOWNLOADS} / 並列断片 ${config.FRAGMENTS} / ダウンローダー ${config.DOWNLOADER || '標準'}`);
+  console.log(`保存先: ${config.OUTPUT_DIR || 'ブラウザ経由 (一時フォルダ)'} / 並列動画数 ${config.MAX_CONCURRENT_DOWNLOADS} / 並列断片 ${config.FRAGMENTS} / ダウンローダー ${config.DOWNLOADER ? `aria2c (${config.ARIA2C_PATH})` : '標準'}`);
   if (ytdlp) console.log(`yt-dlp ${ytdlp}`);
   else console.warn(`⚠ yt-dlp が見つかりません (YTDLP_PATH=${config.YTDLP_PATH})`);
   if (!ffmpeg) console.warn('⚠ ffmpeg が見つかりません。動画の結合・音声変換ができません');

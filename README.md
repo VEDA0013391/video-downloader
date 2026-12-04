@@ -1,33 +1,28 @@
-# Media Downloader (ローカル専用)
+# Media Downloader
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) をブラウザから使うための、手元のパソコン専用のダウンローダーです。
 YouTube のほか、yt-dlp が対応するサイト ([一覧](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)) の
-動画・音声・プレイリスト、直リンクのメディアファイルを取得できます。  
-制作、コメント記述などはClaude codeを利用しています。  
-  
+動画・音声・プレイリスト、直リンクのメディアファイルを取得できます。
+
 - `127.0.0.1` だけで待ち受けます (外部には公開されません)
 - URL を貼ってリストに追加し、形式を選んで、まとめてダウンロードできます
 - 進捗、停止、再ダウンロード、所要時間の内訳を画面で確認できます
 - 保存先のフォルダへ直接保存することもできます
 
-## 対応サイト
-https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md を確認してください。  
-youtubeは再生リストも対応しています。  
-  
 ## 必要なもの
 
 | ツール | 用途 | 備考 |
 |---|---|---|
-| Node.js 18.15 以上 | このアプリの実行 | YouTube の解析にも使われます |
-| yt-dlp | ダウンロード本体 | 新しい版を使ってください |
-| ffmpeg | 映像と音声の結合、音声の変換 | 無いと MP4 の結合や MP3 変換ができません |
-| aria2c (任意) | 単一ファイルの高速化 | 「速度の調整」を参照 |
+| Node.js 18.15 以上 | このアプリの実行 | YouTubeの解析にも使われます |
+| yt-dlp | ダウンロード本体 | 最新バージョンを使ってください |
+| ffmpeg | 映像と音声の結合、音声の変換 | 無いとMP4の結合やMP3変換ができません |
+| aria2c(任意) | 単一ファイルの高速化 | 主にニコニコ動画のDL時に速度が向上します |
 
 ## 1. ツールの導入
 
 ### Windows
 
-PowerShell で実行します (winget が使えない場合は、各公式サイトから入手してください)。
+PowerShellで実行します (wingetが使えない場合は、各公式サイトから入手してください)
 
 ```powershell
 winget install OpenJS.NodeJS.LTS
@@ -35,7 +30,7 @@ winget install yt-dlp.yt-dlp
 winget install Gyan.FFmpeg
 ```
 
-導入後はターミナルを開き直してください (PATH が反映されます)。
+導入後はターミナルを開き直してください (PATH が反映されます)
 
 ### macOS
 
@@ -45,14 +40,14 @@ brew install node yt-dlp ffmpeg
 
 ### Linux
 
-Node.js と ffmpeg はパッケージマネージャーで入れます (Debian / Ubuntu の例)。
-ディストリビューションの Node.js が古い場合は、[nodejs.org](https://nodejs.org/) の LTS を使ってください。
+Node.jsとffmpegはパッケージマネージャーで入れます (Debian / Ubuntu の例)
+ディストリビューションのNode.jsが古い場合は、[nodejs.org](https://nodejs.org/) のLTSを使ってください。
 
 ```bash
 sudo apt install nodejs npm ffmpeg
 ```
 
-yt-dlp は更新が頻繁なため、`apt` ではなく公式のバイナリか pipx で入れるのがおすすめです。
+yt-dlp は更新が頻繁なため、`apt` ではなく公式のバイナリかpipxで入れるのがおすすめです。
 
 ```bash
 # 公式バイナリ (Python 3 が必要)
@@ -64,7 +59,7 @@ chmod a+rx ~/.local/bin/yt-dlp
 pipx install yt-dlp
 ```
 
-`~/.local/bin` が PATH に入っていない場合は追加してください。
+`~/.local/bin` がPATHに入っていない場合は追加してください。
 
 ### 導入の確認
 
@@ -80,7 +75,7 @@ PATH を通さずに使う場合は、後述の環境変数 `YTDLP_PATH` / `FFMP
 
 ### yt-dlp の更新
 
-サイト側の変更で動かなくなったときは、まず yt-dlp を更新してください。
+サイト側の変更で動かなくなったときは、まずyt-dlpを更新してください。
 
 ```bash
 yt-dlp -U                     # 公式バイナリ・Windows の exe
@@ -107,15 +102,15 @@ npm start
 終了するときは、ターミナルで `Ctrl + C` を押します。
 
 起動時に `yt-dlp が見つかりません` や `ffmpeg が見つかりません` と表示された場合は、
-導入と PATH を確認するか、環境変数で場所を指定してください。
+導入とPATHを確認するか、環境変数で場所を指定してください。
 
 ## 3. 使い方
 
-1. 上部の入力欄に URL を貼り、形式を選んで「リストに追加」を押します。
+1. 上部の入力欄にURLを貼り、形式を選んで「リストに追加」を押します。
    - 動画、プレイリスト (`list=` 付き)、YouTube チャンネルの「プレイリスト」タブに対応しています。
    - プレイリストは、含まれる動画がまとめてリストに追加されます。
 2. 各行の「ダウンロード」、またはリスト上部の「一括ダウンロード」を押します。
-3. 完了したら、行に出るリンクから保存します (保存先モードではファイルのパスが表示されます)。
+3. 完了したら行に出るリンクから保存します (保存先モードではファイルのパスが表示されます)。
 
 そのほかの操作です。
 
@@ -132,12 +127,32 @@ npm start
 | 動画 | MP4 (1080p / 720p / 480p)、MKV |
 | 音声 | 無変換 (最速・無劣化)、MP3 (320k / 128k)、WAV、FLAC、AAC、Opus |
 
-MP4 の解像度は「その高さ以下で最良」を選びます。高さ情報のないサイトでは最良の形式になります。
-形式を足したいときは `src/formats.js` に 1 行足してください。
+MP4の解像度は「その高さ以下で最良」を選びます (例: 720p までのサイトなら 720p の最高ビットレート)。
+映像と音声が別々のサイトは自動で結合します。高さ情報のないサイトでは最良の形式になります。
+上限以下の画質が無いサイト (最低が 720p など) では、上限に最も近い最低の画質を選びます。
+形式を足したいときは `src/formats.js` に1行足してください。
 
-## 設定 (環境変数)
+## 設定
 
-設定は環境変数で行います。起動前に設定してください。
+設定はプロジェクト直下の `.env` ファイル、または環境変数で行います。変更したらサーバーを再起動してください。
+同じ項目を両方で指定した場合は、環境変数が優先されます。
+
+### `.env` ファイル (おすすめ)
+
+`.env.example` を `.env` にコピーして、必要な行の `#` を外します。起動のたびに設定し直す必要はありません。
+
+```
+# .env の例
+ARIA2C_PATH=C:/Users/<ユーザー名>/AppData/Local/.../aria2c.exe
+OUTPUT_DIR=D:/Downloads
+```
+
+- 行頭の `#` はコメントです。値に引用符は不要で、空白を含むパスもそのまま書けます。
+- メモ帳などWindowsのエディタで保存しても読み込めます。`.gitignore` で除外済みです。
+
+### 環境変数
+
+起動前に設定します。
 
 ```bash
 # macOS / Linux
@@ -161,7 +176,8 @@ $env:PORT = "4000"; $env:MAX_WORKERS = "2"; npm start
 | `MAX_WORKERS` | 4 | 同時ダウンロード数 |
 | `RESERVED_SPACE_GB` | 5 | 空き容量がこれ未満の間は新規ダウンロードを待機 |
 | `FRAGMENTS` | 4 | 断片形式 (HLS / DASH) の並列取得数 |
-| `DOWNLOADER` | (なし) | `aria2c` で外部ダウンローダーを使う |
+| `DOWNLOADER` | (なし) | `aria2c` で外部ダウンローダーを使う (`ARIA2C_PATH` を指定した場合は不要) |
+| `ARIA2C_PATH` | `aria2c` | aria2c の場所。**指定すると aria2c が有効になる** |
 | `ARIA2C_CONNECTIONS` | 8 | aria2c の接続数 (最大 16) |
 | `YTDLP_EXTRA_ARGS` | (なし) | 実験用。yt-dlp にそのまま渡す引数 (空白区切り、引用符は使えない) |
 | `NO_CHECK_CERTIFICATES` | (なし) | `true` で証明書の検証を無効化 |
@@ -193,6 +209,22 @@ Cookie はアカウントの認証情報にあたるので、他人に渡さな�
 - **転送**: 実際の取得。断片形式のサイトは `FRAGMENTS`、単一ファイルは `DOWNLOADER=aria2c` が効くことがあります。
 - **後処理**: ffmpeg による結合や変換。「音声 (無変換)」はほぼ 0 です。
 
+### aria2c を使う
+
+1. 導入します (`winget install aria2.aria2` / `brew install aria2` / `sudo apt install aria2`)。
+2. PATH に入っていれば `DOWNLOADER=aria2c` だけで使えます。winget の導入先は PATH に入らないことがあり、
+   その場合は `.env` に `ARIA2C_PATH` でフルパスを書きます。
+3. サーバーを起動し、ログに `ダウンローダー aria2c (...)` と出れば有効です。
+
+Windows でフルパスを調べるには、PowerShell で次を実行します。
+
+```powershell
+where.exe aria2c   # PATH に入っていればここで表示される
+Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter aria2c.exe | Select-Object -ExpandProperty FullName
+```
+
+指定したパスに aria2c が無い場合は、警告を出して標準のダウンローダーで続けます。
+
 ### 実測 (開発環境での模擬テスト)
 
 1 接続あたり約 1 MB/s に制限したローカルの配信元で測った値です。実サイトの数値ではありません。
@@ -209,21 +241,13 @@ Cookie はアカウントの認証情報にあたるので、他人に渡さな�
 応答に 1.5 秒の遅延がある配信元から小さな動画 12 本を取った合計は、`MAX_WORKERS=1` で約 44 秒、
 `3` で 20.8 秒、`6` で 14.8 秒でした。
 
-### 注意
-
-- **YouTube での効果は未確認です。** 通常の YouTube の形式は断片ではないため `FRAGMENTS` は効かない可能性があり、
-  aria2c も接続数を増やすと拒否される場合があります。上の内訳表示で確かめてください。
-- **aria2c の利用中は、進捗 (%) が終了間際にまとめて表示されます。** aria2c が出力をまとめて出すためで、取得自体は進んでいます。
-- aria2c は別途導入が必要です (`sudo apt install aria2` / `brew install aria2` / `winget install aria2.aria2`)。
-  入っていないときは警告を出して標準のダウンローダーを使います。
-- `FRAGMENTS`、`ARIA2C_CONNECTIONS`、`MAX_WORKERS` を上げすぎると、サイト側に制限される原因になります。
-
 ## トラブルシューティング
 
 | 症状 | 対処 |
 |---|---|
 | 「yt-dlp が見つかりません」 | 導入と PATH を確認する。または `YTDLP_PATH` に実行ファイルを指定する |
 | 「ffmpeg が見つかりません」 | ffmpeg を導入する。または `FFMPEG_PATH` を指定する |
+| 「aria2c が見つかりません」 | パスを確認する。`.env` の `ARIA2C_PATH` にフルパスを書く |
 | 急に取得できなくなった | yt-dlp を更新する (前述) |
 | 「このURLには対応していません」 | yt-dlp が非対応のサイト。対応一覧を確認する |
 | 画面が「再接続中」のまま | サーバー (ターミナルの `npm start`) が動いているか確認する |
@@ -246,9 +270,9 @@ npm test       # 単体テスト
 各サービスの利用規約と、著作権などの法令を守って利用してください。DRM で保護されたメディアは取得できません。
 
 ## 元プロジェクト
-pasannetwork / youtube  
+pasannetwork / youtube
 https://github.com/psannetwork/youtube
-  
+　　
 ## ライセンス
 
 MIT

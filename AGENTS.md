@@ -16,12 +16,13 @@ npm run dev      # nodemon で自動再起動
 npm test         # node --test (tests/)
 ```
 
-環境変数は src/config.js が唯一の入口。一覧は README.md を参照。
+設定は src/config.js が唯一の入口 (環境変数と、プロジェクト直下の `.env`。環境変数が優先)。一覧は README.md と `.env.example`。
 
 ## 構成
 
 ```
 server.js              起動と終了処理。外部ツールの確認
+src/env.js             .env の読み込み (config.js の冒頭で実行される)
 src/config.js          設定値 (環境変数の読み取りはここだけ)
 src/formats.js         出力形式の定義。画面の選択肢もここから作る
 src/urls.js            URL の解析と検証 (副作用なし)
@@ -75,7 +76,8 @@ WebSocket のメッセージ定義は src/websocket.js の冒頭、画面側の�
   resolver.js (展開) に足す。`resolveInput` の分岐が入口。解析のテストは tests/urls.test.js。
 - **yt-dlp の引数を足す**: 全呼び出しに共通なら `commonArgs()`、ダウンロードだけなら `downloadTuning()`
   (速度関連) か downloadManager の `_start`。tests/tuning.test.js を更新する。
-- **環境変数を足す**: config.js に定義し、README の表に書く。画面に伝えるなら `/api/config` (http.js) に載せる。
+- **設定項目を足す**: config.js に定義し、README の表と `.env.example` に書く。画面に伝えるなら `/api/config` (http.js) に載せる。
+  `.env` はユーザーごとの設定 (パスなど) が入るので、リポジトリには含めない (`.gitignore` 済み)。
 - **WebSocket のメッセージを足す**:
   1. websocket.js の `handleMessage` (受信) / downloadManager (送信) に追加。
   2. 新しい状態なら store.js の status、list-view.js の `STATUS_VIEW` と `STATUS_FILTERS`、style.css を足す。
@@ -103,10 +105,14 @@ WebSocket のメッセージ定義は src/websocket.js の冒頭、画面側の�
 - **進捗は yt-dlp の出力行に依存する**: `[prog]` (progress-template)、`[download] Destination:`、
   `[info] ... Downloading N format(s): ...`、`[Merger]` など。yt-dlp 更新で出力が変わると壊れうる。
   `--quiet` や `--print` を足す変更は、これらの行を消す可能性があるので動作確認が必要。
+- **外部ツールのパスは必ず設定から使う** (`YTDLP_PATH` / `FFMPEG_PATH` / `ARIA2C_PATH`)。Windows では winget の
+  導入先が PATH に入らないことがあるため、コマンド名の直書きはしない。パスには空白が入りうるので、引数は配列で渡す。
 - **`PYTHONUNBUFFERED=1`** (ytdlp.js の `spawnDownload`) を外すと、出力がまとまって届き進捗が終了間際に出る。
 - **aria2c 利用時は進捗が遅れる**: aria2c が標準出力をバッファするため。進捗行の形式も別 (`ARIA2C_PROGRESS_RE`)。
 - **`FRAGMENTS` は断片形式 (HLS/DASH) にだけ効く**。通常の YouTube の形式には効かない可能性がある。
 - **形式の指定は `<=?`**: 高さ情報のない形式 (YouTube 以外に多い) を通すため。外すと「形式が見つからない」になる。
+  音声の拡張子も m4a とは限らない (ニコニコは mp4) ので、拡張子を問わない映像+音声の候補を残すこと。
+  サイトを足したら、`yt-dlp -F URL` の一覧で、選択が空にならないかを確認する。
 - **プロセスの停止**: Windows は `taskkill /T`、それ以外はプロセスグループ (`detached: true` + 負の pid)。
 - **入れ子のプレイリスト** (プレイリストの中のプレイリスト) は YouTube 以外では対象外。
 - **`statfsSync` は Node 18.15 以降**。空き容量が取れない環境では制限なしで進む。

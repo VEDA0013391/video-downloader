@@ -25,7 +25,8 @@ function downloadTuning() {
   if (config.DOWNLOADER === 'aria2c') {
     // aria2c の -x: 接続数 / -s: 分割数 / -k: 分割の最小サイズ
     const n = config.ARIA2C_CONNECTIONS;
-    args.push('--downloader', 'aria2c', '--downloader-args', `aria2c:-x ${n} -s ${n} -k 1M`);
+    // --downloader にはフルパスも渡せる。--downloader-args の接頭辞は実行ファイルの名前ではなく "aria2c"
+    args.push('--downloader', config.ARIA2C_PATH, '--downloader-args', `aria2c:-x ${n} -s ${n} -k 1M`);
   }
   return [...args, ...config.EXTRA_ARGS];
 }
@@ -152,7 +153,7 @@ async function checkTools() {
   const [ytdlp, ffmpeg, aria2c] = await Promise.all([
     probe(config.YTDLP_PATH, ['--version']),
     probe(ffmpegCommand, ['-version']),
-    probe('aria2c', ['--version']),
+    probe(config.ARIA2C_PATH, ['--version']),
   ]);
   return { ytdlp, ffmpeg: Boolean(ffmpeg), aria2c: Boolean(aria2c) };
 }

@@ -1,9 +1,13 @@
 'use strict';
 
 const path = require('path');
+const { loadEnvFile } = require('./env');
 
 const ROOT = path.resolve(__dirname, '..');
 const GB = 1024 ** 3;
+
+// プロジェクト直下の .env を読む。以降の process.env への参照より前に行うこと
+loadEnvFile(path.join(ROOT, '.env'));
 
 // 保存先 (OUTPUT_DIR) を指定すると、ブラウザを経由せずそのフォルダへ直接保存する。
 // 作業フォルダは起動時・終了時に中身を消すので、必ず専用のサブフォルダにする。
@@ -43,7 +47,10 @@ module.exports = {
 
   // 速度まわり。FRAGMENTS は断片形式のみ有効、aria2c は単一ファイル向け
   FRAGMENTS: toInt(process.env.FRAGMENTS, 4),               // 断片形式 (HLS/DASH) の並列取得数
-  DOWNLOADER: process.env.DOWNLOADER === 'aria2c' ? 'aria2c' : '', // 'aria2c' で外部ダウンローダーを使う
+  // aria2c を使うのは、DOWNLOADER=aria2c か、ARIA2C_PATH の指定があるとき
+  DOWNLOADER: process.env.DOWNLOADER === 'aria2c' || process.env.ARIA2C_PATH ? 'aria2c' : '',
+  // PATH に無い場合 (Windows の winget など) はフルパスで指定する
+  ARIA2C_PATH: process.env.ARIA2C_PATH || 'aria2c',
   ARIA2C_CONNECTIONS: Math.min(toInt(process.env.ARIA2C_CONNECTIONS, 8), 16),
   EXTRA_ARGS: (process.env.YTDLP_EXTRA_ARGS || '').split(/\s+/).filter(Boolean), // 実験用: yt-dlp へそのまま渡す
   LOG_TIMING: process.env.LOG_TIMING === 'true',

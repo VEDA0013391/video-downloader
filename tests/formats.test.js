@@ -26,6 +26,19 @@ test('MP4 は高さ情報のない形式も許容し、最後は best にフォ�
   assert.ok(selector.endsWith('/best'));
 });
 
+// 音声の拡張子が m4a でないサイト (ニコニコは mp4) で「形式が見つからない」になった不具合の再発防止
+test('MP4 は音声の拡張子を問わない映像+音声の候補を持つ', () => {
+  const selector = getFormat('mp4').args[1];
+  assert.ok(selector.includes('bestvideo[height<=?1080][ext=mp4]+bestaudio/'));
+  assert.ok(selector.includes('bestvideo[height<=?1080]+bestaudio/'));
+});
+
+// 上限 (480p など) より低い形式が無いサイトでも、失敗せず最も低い画質を取る
+test('MP4 は上限以下の形式が無いときの最終手段として worstvideo を持つ', () => {
+  const selector = getFormat('mp4_480').args[1];
+  assert.ok(selector.includes('/worstvideo+bestaudio/best'));
+});
+
 test('未知の形式は null', () => {
   assert.equal(getFormat('exe'), null);
   assert.equal(getFormat(undefined), null);

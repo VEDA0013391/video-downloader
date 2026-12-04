@@ -10,11 +10,15 @@ const audio = (codec, quality) => [
   '--extract-audio', '--audio-format', codec,
   ...(quality ? ['--audio-quality', quality] : []),
 ];
-// 高さ h 以下の MP4。映像と音声が別なら結合する
+// 高さ h 以下の MP4。映像と音声が別なら結合する。
+// 候補は左から順に試す: 1. mp4 映像 + m4a 音声 (YouTube) / 2. mp4 映像 + 拡張子を問わない音声
+// (ニコニコは音声の拡張子が mp4 で、1 に合わない) / 3. 拡張子も問わない映像 + 音声 /
+// 4. 映像と音声が一体の形式 / 5. 上限以下の形式が 1 つも無いサイトでは、上限に最も近い (最も低い) 画質。
+// <=? は高さ不明の形式も許容し、最後の /best が保険
 const mp4Height = (h) => [
   '-f',
-  // <=? は高さ不明の形式も許容する。YouTube 以外は高さが無いことが多く、最後の /best が保険
-  `bestvideo[height<=?${h}][ext=mp4]+bestaudio[ext=m4a]/best[height<=?${h}][ext=mp4]/best[height<=?${h}]/best`,
+  `bestvideo[height<=?${h}][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=?${h}][ext=mp4]+bestaudio`
+    + `/bestvideo[height<=?${h}]+bestaudio/best[height<=?${h}][ext=mp4]/best[height<=?${h}]/worstvideo+bestaudio/best`,
   '--merge-output-format', 'mp4',
 ];
 
