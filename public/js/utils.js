@@ -10,7 +10,7 @@ export function formatStats(stats) {
   return parts.join(' / ');
 }
 
-// querySelector の短縮 (要素が無ければ null)
+// querySelectorの短縮 (要素が無ければnull)
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 // 秒を "m:ss" / "h:mm:ss" にする。値が無ければ空文字 (表示しない)
@@ -23,7 +23,7 @@ export function formatDuration(totalSeconds) {
   return `${h > 0 ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`;
 }
 
-/** localStorage が使えない環境でも落とさない */
+/** localStorageが使えない環境でも落とさない */
 export const storage = {
   get(key) {
     try { return localStorage.getItem(key); } catch { return null; }

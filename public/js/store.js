@@ -1,7 +1,7 @@
-// ダウンロードリストの状態。DOM には触れず、変更を購読者 (list-view.js) へ通知するだけ。
-// status の流れ:
+// ダウンロードリストの状態。DOMには触れず、変更を購読者 (list-view.js) へ通知するだけ。
+// statusの流れ:
 //   idle -> queued (-> waiting) -> downloading -> processing -> complete | error | stopped
-// サーバーからのメッセージ (main.js の SERVER_EVENTS) がこの status を更新する
+// サーバーからのメッセージ (main.jsのSERVER_EVENTS) がこのstatusを更新する
 const items = new Map();
 const listeners = new Set();
 let nextId = 1;
@@ -10,7 +10,7 @@ let nextId = 1;
 export const ACTIVE_STATUSES = new Set(['queued', 'waiting', 'downloading', 'processing']);
 export const isActive = (item) => ACTIVE_STATUSES.has(item.status);
 
-// type は 'add' | 'update' | 'remove'
+// typeは 'add' | 'update' | 'remove'
 const emit = (type, item) => listeners.forEach((fn) => fn(type, item));
 
 export function subscribe(listener) {
@@ -18,10 +18,10 @@ export function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-// thumbnail は画面に出す画像の URL (無ければ null)
+// thumbnailは画面に出す画像のURL (無ければnull)
 export function addItem({ url, title, format, uploader = '', duration = null, thumbnail = null }) {
   const item = {
-    id: nextId++, // WebSocket のジョブIDとしても使う (接続内で一意)
+    id: nextId++, // WebSocketのジョブIDとしても使う (接続内で一意)
     url, title, format, uploader, duration, thumbnail,
     status: 'idle', progress: 0, files: [], stats: null, error: '',
   };
@@ -48,6 +48,6 @@ export function removeItem(id) {
 export const getItem = (id) => items.get(id);
 export const allItems = () => [...items.values()];
 export const size = () => items.size;
-// 同じ URL・同じ形式の重複追加を防ぐ判定
+// 同じURL・同じ形式の重複追加を防ぐ判定
 export const hasItem = (url, format) =>
   allItems().some((i) => i.url === url && i.format === format);

@@ -1,11 +1,11 @@
 'use strict';
 
-// URL の解析 (副作用なし。テストは tests/urls.test.js)。
+// URLの解析 (副作用なし。テストはtests/urls.test.js)。
 // - http(s) だけを受け付ける (file: などは拒否)
-// - YouTube は動画 ID・プレイリスト ID まで解析する
-// - それ以外のサイトは URL をそのまま扱い、対応可否は yt-dlp に任せる
+// - YouTubeは動画ID・プレイリストIDまで解析する
+// - それ以外のサイトはURLをそのまま扱い、対応可否はyt-dlpに任せる
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']);
-// 動画 ID は 11 文字固定。プレイリスト ID は長さが一定でないので幅を持たせる
+// 動画IDは 11 文字固定。プレイリストIDは長さが一定でないので幅を持たせる
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{2,64}$/;
 
@@ -14,14 +14,14 @@ const playlistUrl = (playlistId) => `https://www.youtube.com/playlist?list=${pla
 const isVideoId = (value) => typeof value === 'string' && VIDEO_ID_RE.test(value);
 const isPlaylistId = (value) => typeof value === 'string' && PLAYLIST_ID_RE.test(value);
 
-/** 入力文字列を http(s) の URL にする。不正なら null */
+/** 入力文字列をhttp(s) のURLにする。不正ならnull */
 function toHttpUrl(raw) {
   if (typeof raw !== 'string') return null;
   const text = raw.trim();
-  // 空白・制御文字・長すぎる入力は拒否する (yt-dlp の引数になる値なので厳しめに)
+  // 空白・制御文字・長すぎる入力は拒否する (yt-dlpの引数になる値なので厳しめに)
   if (text.length === 0 || text.length > 2048 || /[\s\u0000-\u001f\u007f]/.test(text)) return null;
 
-  // スキームなし ("youtube.com/..." の貼り付け) は https とみなす
+  // スキームなし ("youtube.com/..." の貼り付け) はhttpsとみなす
   const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
   let url;
   try {
@@ -30,17 +30,17 @@ function toHttpUrl(raw) {
     return null;
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-  if (url.username || url.password) return null; // 認証情報つき URL はログに残るため拒否
-  if (!hasScheme && !url.hostname.includes('.')) return null; // 「hello」のような単語を URL とみなさない
+  if (url.username || url.password) return null; // 認証情報つきURLはログに残るため拒否
+  if (!hasScheme && !url.hostname.includes('.')) return null; // 「hello」のような単語をURLとみなさない
   return url;
 }
 
-// YouTube の URL から動画 ID・プレイリスト ID・チャンネルのプレイリスト一覧を取り出す。
-// 形式の合わない ID は null にする (オプション注入の防止も兼ねる)
+// YouTubeのURLから動画ID・プレイリストID・チャンネルのプレイリスト一覧を取り出す。
+// 形式の合わないIDはnullにする (オプション注入の防止も兼ねる)
 function parseYouTubeParts(url) {
   const segments = url.pathname.split('/').filter(Boolean);
 
-  // youtu.be/ID, watch?v=ID, /shorts|live|embed|v/ID の形に対応
+  // youtu.be/ID, watch?v=ID, /shorts|live|embed|v/IDの形に対応
   let videoId = null;
   if (url.hostname === 'youtu.be') videoId = segments[0];
   else if (segments[0] === 'watch') videoId = url.searchParams.get('v');
@@ -58,7 +58,7 @@ function parseYouTubeParts(url) {
   return { videoId, playlistId, isChannelPlaylists, channelUrl };
 }
 
-/** YouTube の URL だけを解析する。YouTube 以外・不正な URL は null */
+/** YouTubeのURLだけを解析する。YouTube以外・不正なURLはnull */
 function parseYouTubeUrl(raw) {
   const url = toHttpUrl(raw);
   if (!url || !YOUTUBE_HOSTS.has(url.hostname)) return null;
@@ -66,7 +66,7 @@ function parseYouTubeUrl(raw) {
 }
 
 /**
- * 入力 URL を分類する。不正なら null。
+ * 入力URLを分類する。不正ならnull。
  *   { site: 'youtube', videoId, playlistId, isChannelPlaylists, channelUrl }
  *   { site: 'other', href }
  */

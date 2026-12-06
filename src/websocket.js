@@ -5,15 +5,15 @@ const config = require('./config');
 const { isAllowedHost, isAllowedOrigin } = require('./security');
 const { safeSend } = require('./util');
 
-// WebSocket のメッセージ (すべて JSON)。プロトコルを変えるときは public/js/main.js も直す。
+// WebSocketのメッセージ (すべてJSON)。プロトコルを変えるときはpublic/js/main.jsも直す。
 //   クライアント -> サーバー: { type: 'download', id, url, format } / { type: 'stop', id }
-//   サーバー -> クライアント (id 付き): queued / waiting / start / progress / processing /
+//   サーバー -> クライアント (id付き): queued / waiting / start / progress / processing /
 //                                       complete / stopped / error
-// id はクライアントが付けた値で、接続の中でだけ意味を持つ
+// idはクライアントが付けた値で、接続の中でだけ意味を持つ
 function attachWebSocket(server, manager) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: config.WS_MAX_PAYLOAD });
 
-  // 握手の段階で、/ws 以外と許可されない Host / Origin を拒否する
+  // 握手の段階で、/ws以外と許可されないHost / Originを拒否する
   server.on('upgrade', (req, socket, head) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (pathname !== '/ws' || !isAllowedHost(req) || !isAllowedOrigin(req)) {
@@ -25,7 +25,7 @@ function attachWebSocket(server, manager) {
   });
 
   wss.on('connection', (ws) => {
-    // この接続のジョブ (id -> job)。接続が切れたら dropConnection で止める
+    // この接続のジョブ (id -> job)。接続が切れたらdropConnectionで止める
     ws.jobs = new Map();
     ws.isAlive = true;
 
@@ -35,7 +35,7 @@ function attachWebSocket(server, manager) {
     ws.on('message', (raw) => handleMessage(ws, raw, manager));
   });
 
-  // 応答のない接続を検出して切る (切断時に dropConnection でジョブも止まる)
+  // 応答のない接続を検出して切る (切断時にdropConnectionでジョブも止まる)
   const heartbeat = setInterval(() => {
     for (const ws of wss.clients) {
       if (!ws.isAlive) {

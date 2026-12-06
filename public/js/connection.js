@@ -3,7 +3,7 @@ const RECONNECT_MIN_MS = 1000;
 const RECONNECT_MAX_MS = 10000;
 
 /**
- * 自動再接続つきの WebSocket。
+ * 自動再接続つきのWebSocket。
  * onStatus: 'connecting' | 'connected' | 'reconnecting'
  * onDisconnect: 切断されたとき。サーバーは切断で実行中のジョブを止めるので、呼び出し側は中断扱いにする
  */
@@ -32,7 +32,7 @@ export function createConnection({ onMessage, onStatus, onDisconnect }) {
       }
     });
 
-    // error イベントのあとにも必ず close が来るので、再接続はここだけで行う
+    // errorイベントのあとにも必ずcloseが来るので、再接続はここだけで行う
     socket.addEventListener('close', () => {
       onDisconnect();
       onStatus('reconnecting');

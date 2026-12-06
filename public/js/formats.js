@@ -1,12 +1,12 @@
 const GROUP_LABELS = { video: '動画', audio: '音声' };
-// /api/config から受け取った形式の一覧。起動時に setFormats で入る
+// /api/configから受け取った形式の一覧。起動時にsetFormatsで入る
 let formats = [];
 
 export function setFormats(list) {
   formats = list;
 }
 
-/** <select> に形式の選択肢を入れる。grouped: false なら optgroup なし (項目ごとの小さな select 用) */
+/** <select> に形式の選択肢を入れる。grouped: falseならoptgroupなし (項目ごとの小さなselect用) */
 export function fillFormatSelect(select, selected, { grouped = true } = {}) {
   select.replaceChildren();
   const groups = new Map();

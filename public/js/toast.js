@@ -12,7 +12,7 @@ function dismiss(toast) {
   setTimeout(() => toast.remove(), FADE_MS);
 }
 
-// type は 'info' | 'success' | 'error' (色は style.css の .toast-*)
+// typeは 'info' | 'success' | 'error' (色はstyle.cssの .toast-*)
 export function showToast(message, type = 'info') {
   const root = container();
   while (root.children.length >= MAX_TOASTS) root.firstElementChild.remove();

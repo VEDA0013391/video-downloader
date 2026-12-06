@@ -101,7 +101,7 @@ npm start
 ブラウザでこのアドレスを開きます。画面右上が「接続済み」になれば準備完了です。
 終了するときは、ターミナルで `Ctrl + C` を押します。
 
-起動時に `yt-dlp が見つかりません` や `ffmpeg が見つかりません` と表示された場合は、
+起動時に `yt-dlpが見つかりません` や `ffmpegが見つかりません` と表示された場合は、
 導入とPATHを確認するか、環境変数で場所を指定してください。
 
 ## 3. 使い方
@@ -125,12 +125,14 @@ npm start
 | 種類 | 形式 |
 |---|---|
 | 動画 | MP4 (1080p / 720p / 480p)、MKV |
-| 音声 | 無変換 (最速・無劣化)、MP3 (320k / 128k)、WAV、FLAC、AAC、Opus |
+| 音声 | 無変換 (最速・無劣化)、MP3 (320k / 128k)、M4A、OGG、WAV、FLAC、AAC、Opus |
 
 MP4の解像度は「その高さ以下で最良」を選びます (例: 720p までのサイトなら 720p の最高ビットレート)。
 映像と音声が別々のサイトは自動で結合します。高さ情報のないサイトでは最良の形式になります。
 上限以下の画質が無いサイト (最低が 720p など) では、上限に最も近い最低の画質を選びます。
 形式を足したいときは `src/formats.js` に1行足してください。
+
+M4AはAACの音声、OGGはVorbisの音声です。M4Aは、元の音声がAACなら変換せずに取り出します。
 
 ## 設定
 
@@ -168,7 +170,7 @@ $env:PORT = "4000"; $env:MAX_WORKERS = "2"; npm start
 |---|---|---|
 | `PORT` | 3020 | 待ち受けポート |
 | `YTDLP_PATH` | `yt-dlp` | yt-dlp の実行ファイル |
-| `FFMPEG_PATH` | (なし) | ffmpeg の場所 (PATH 上にあれば不要) |
+| `FFMPEG_PATH` | (なし) | ffmpeg の場所 (フォルダまたは実行ファイル。PATH 上にあれば不要) |
 | `COOKIES_PATH` | `./cookie.txt` | 存在すれば yt-dlp に渡す (ログインが必要な動画向け) |
 | `YOUTUBE_ONLY` | (なし) | `true` で YouTube 以外の URL を拒否 |
 | `OUTPUT_DIR` | (なし) | 指定すると、このフォルダへ直接保存する |
@@ -245,9 +247,9 @@ Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter ari
 
 | 症状 | 対処 |
 |---|---|
-| 「yt-dlp が見つかりません」 | 導入と PATH を確認する。または `YTDLP_PATH` に実行ファイルを指定する |
-| 「ffmpeg が見つかりません」 | ffmpeg を導入する。または `FFMPEG_PATH` を指定する |
-| 「aria2c が見つかりません」 | パスを確認する。`.env` の `ARIA2C_PATH` にフルパスを書く |
+| 「yt-dlpが見つかりません」 | 導入と PATH を確認する。または `YTDLP_PATH` に実行ファイルを指定する |
+| 「ffmpegが見つかりません」 | ffmpeg を導入する。または `FFMPEG_PATH` を指定する |
+| 「aria2cが見つかりません」 | パスを確認する。`.env` の `ARIA2C_PATH` にフルパスを書く |
 | 急に取得できなくなった | yt-dlp を更新する (前述) |
 | 「このURLには対応していません」 | yt-dlp が非対応のサイト。対応一覧を確認する |
 | 画面が「再接続中」のまま | サーバー (ターミナルの `npm start`) が動いているか確認する |

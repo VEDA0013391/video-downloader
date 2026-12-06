@@ -1,5 +1,5 @@
 // 画面全体の組み立てと操作の受け口。
-// 状態は store.js、描画は list-view.js、通信は connection.js / api.js が持ち、ここはそれらをつなぐ。
+// 状態はstore.js、描画はlist-view.js、通信はconnection.js / api.jsが持ち、ここはそれらをつなぐ。
 import { $, storage } from './utils.js';
 import { showToast, showConfirm } from './toast.js';
 import { getConfig, resolveUrl, getVideoInfo } from './api.js';
@@ -10,10 +10,10 @@ import {
   addItem, updateItem, removeItem, getItem, allItems, hasItem, isActive,
 } from './store.js';
 
-// 追加バーで最後に選んだ形式を localStorage に覚えておくキー
+// 追加バーで最後に選んだ形式をlocalStorageに覚えておくキー
 const DEFAULT_FORMAT_KEY = 'defaultFormat';
 
-// 接続状態の表示。css は style.css の .status-dot 用
+// 接続状態の表示。cssはstyle.cssの .status-dot用
 const CONNECTION_VIEW = {
   connecting:   { css: 'status-connecting',   text: '接続中...' },
   connected:    { css: 'status-connected',    text: '接続済み' },
@@ -26,7 +26,7 @@ function setConnectionStatus(status) {
   $('#connection-status .status-text').textContent = view.text;
 }
 
-// サーバーのメッセージ type ごとに、項目へ反映する内容を返す (定義は src/websocket.js の冒頭)
+// サーバーのメッセージtypeごとに、項目へ反映する内容を返す (定義はsrc/websocket.jsの冒頭)
 const SERVER_EVENTS = {
   queued:     () => ({ status: 'queued', progress: 0, error: '' }),
   waiting:    () => ({ status: 'waiting' }),
@@ -38,8 +38,8 @@ const SERVER_EVENTS = {
   error:      (msg) => ({ status: 'error', error: msg.message || 'エラーが発生しました' }),
 };
 
-// メッセージを id に対応する項目へ反映する。
-// 項目が無い (id なし・削除済み) 場合は、エラーのときだけ通知する
+// メッセージをidに対応する項目へ反映する。
+// 項目が無い (idなし・削除済み) 場合は、エラーのときだけ通知する
 function handleServerMessage(msg) {
   const item = getItem(msg.id);
   if (!item) {
@@ -60,14 +60,14 @@ function markInterrupted() {
   }
 }
 
-// 通信は 1 本だけ。切断中の操作は startDownload が失敗として返す
+// 通信は 1 本だけ。切断中の操作はstartDownloadが失敗として返す
 const connection = createConnection({
   onMessage: handleServerMessage,
   onStatus: setConnectionStatus,
   onDisconnect: markInterrupted,
 });
 
-// サーバーへダウンロードを依頼する。送れなければ false (項目の表示は変えない)
+// サーバーへダウンロードを依頼する。送れなければfalse (項目の表示は変えない)
 function startDownload(item) {
   if (isActive(item) || item.status === 'complete') return true;
   const sent = connection.send({ type: 'download', id: item.id, url: item.url, format: item.format });
@@ -75,7 +75,7 @@ function startDownload(item) {
   return sent;
 }
 
-// 表示は変えず、サーバーからの stopped を待つ
+// 表示は変えず、サーバーからのstoppedを待つ
 function stopDownload(item) {
   connection.send({ type: 'stop', id: item.id });
 }
@@ -102,7 +102,7 @@ async function handleClearAll() {
   }
 }
 
-// 行内のボタン (list-view.js が data-action を見て呼ぶ)
+// 行内のボタン (list-view.jsがdata-actionを見て呼ぶ)
 function handleItemAction(action, id) {
   const item = getItem(id);
   if (!item) return;
@@ -121,7 +121,7 @@ function handleItemFormatChange(id, format) {
   updateItem(id, { format });
 }
 
-// URL を展開してリストに追加する。同じ URL・形式の重複は除く
+// URLを展開してリストに追加する。同じURL・形式の重複は除く
 async function handleAdd(event) {
   event.preventDefault();
   const input = $('#url-input');
@@ -193,8 +193,8 @@ async function boot() {
     const saved = storage.get(DEFAULT_FORMAT_KEY);
     fillFormatSelect($('#format-select'), hasFormat(saved) ? saved : defaultFormat());
 
-    if (!tools.ytdlp) showToast('yt-dlp が見つかりません。サーバーの設定を確認してください', 'error');
-    else if (!tools.ffmpeg) showToast('ffmpeg が見つかりません。動画の結合・音声変換ができません', 'error');
+    if (!tools.ytdlp) showToast('yt-dlpが見つかりません。サーバーの設定を確認してください', 'error');
+    else if (!tools.ffmpeg) showToast('ffmpegが見つかりません。動画の結合・音声変換ができません', 'error');
   } catch (err) {
     showToast(`サーバー設定の取得に失敗しました: ${err.message}`, 'error');
   }

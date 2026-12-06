@@ -1,7 +1,7 @@
 {
   "name": "youtube-downloader",
   "version": "3.0.0",
-  "description": "ローカル専用の YouTube ダウンローダー (Express + WebSocket + yt-dlp)",
+  "description": "ローカル専用のYouTubeダウンローダー (Express + WebSocket + yt-dlp)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

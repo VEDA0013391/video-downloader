@@ -2,10 +2,10 @@
 
 const fs = require('fs');
 
-// ws の readyState: OPEN
+// wsのreadyState: OPEN
 const WS_OPEN = 1;
 
-/** 切断済みソケットへ送っても例外にしない (DL 中にタブを閉じても落ちないように) */
+/** 切断済みソケットへ送っても例外にしない (DL中にタブを閉じても落ちないように) */
 function safeSend(ws, message) {
   if (!ws || ws.readyState !== WS_OPEN) return false;
   try {
@@ -16,7 +16,7 @@ function safeSend(ws, message) {
   }
 }
 
-/** ディレクトリを削除する (Windows のロック対策でリトライ付き)。失敗は無視 */
+/** ディレクトリを削除する (Windowsのロック対策でリトライ付き)。失敗は無視 */
 function removeDir(dir) {
   if (!dir) return;
   try {

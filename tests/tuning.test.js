@@ -1,6 +1,6 @@
 'use strict';
 
-// 速度関連の yt-dlp 引数 (src/ytdlp.js の downloadTuning) のテスト。config は書き換えて、終わったら戻す
+// 速度関連のyt-dlp引数 (src/ytdlp.jsのdownloadTuning) のテスト。configは書き換えて、終わったら戻す
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const config = require('../src/config');
@@ -16,7 +16,7 @@ test('既定では断片の並列取得だけを指定する', () => {
   }
 });
 
-test('aria2c 指定時は接続数つきで外部ダウンローダーを指定する', () => {
+test('aria2c指定時は接続数つきで外部ダウンローダーを指定する', () => {
   const saved = { ...config };
   Object.assign(config, { FRAGMENTS: 4, DOWNLOADER: 'aria2c', ARIA2C_PATH: 'aria2c', ARIA2C_CONNECTIONS: 8, EXTRA_ARGS: ['--http-chunk-size', '10M'] });
   try {
@@ -29,7 +29,7 @@ test('aria2c 指定時は接続数つきで外部ダウンローダーを指定�
   }
 });
 
-test('ARIA2C_PATH のフルパス (空白を含む) はそのまま渡し、引数の接頭辞は aria2c のまま', () => {
+test('ARIA2C_PATHのフルパス (空白を含む) はそのまま渡し、引数の接頭辞はaria2cのまま', () => {
   const saved = { ...config };
   const exe = 'C:/Users/a b/WinGet/aria2c.exe';
   Object.assign(config, { FRAGMENTS: 4, DOWNLOADER: 'aria2c', ARIA2C_PATH: exe, ARIA2C_CONNECTIONS: 8, EXTRA_ARGS: [] });

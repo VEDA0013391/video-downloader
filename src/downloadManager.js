@@ -11,11 +11,11 @@ const { safeSend, removeDir, UserError } = require('./util');
 
 // 完了後の成果物一覧から除く途中経過ファイル
 const TEMP_EXTENSIONS = new Set(['.part', '.ytdl', '.temp', '.tmp']);
-// 後処理 (結合・音声変換) の開始を示す yt-dlp の出力行
+// 後処理 (結合・音声変換) の開始を示すyt-dlpの出力行
 const POST_PROCESS_RE = /^\[(Merger|ExtractAudio|VideoConvertor|Fixup\w*)\]/;
-// --progress-template の先頭に付ける目印。この行から進捗を読む
+// --progress-templateの先頭に付ける目印。この行から進捗を読む
 const PROGRESS_PREFIX = '[prog]';
-// aria2c 利用時は yt-dlp が aria2c 自身の進捗行をそのまま出す。
+// aria2c利用時はyt-dlpがaria2c自身の進捗行をそのまま出す。
 // 例: "[#905f9b 7.5MiB/23MiB(32%) CN:8 DL:7.7MiB ETA:2s]"
 const ARIA2C_PROGRESS_RE = /^\[#\w+\s+\S+\/\S+\((\d+)%\)/;
 
@@ -31,15 +31,15 @@ const ARIA2C_PROGRESS_RE = /^\[#\w+\s+\S+\/\S+\((\d+)%\)/;
  */
 class DownloadManager {
   constructor() {
-    // queue: 順番待ちのジョブ / running: yt-dlp が動いているジョブ
+    // queue: 順番待ちのジョブ / running: yt-dlpが動いているジョブ
     this.queue = [];
     this.running = new Set();
     this.retryTimer = null;
   }
 
   init() {
-    removeDir(config.TMP_DIR); // 前回の残骸 (クラッシュ時など) を一掃。TMP_DIR は専用フォルダ
-    fs.mkdirSync(config.TMP_DIR, { recursive: true }); // OUTPUT_DIR 指定時はその配下に作られる
+    removeDir(config.TMP_DIR); // 前回の残骸 (クラッシュ時など) を一掃。TMP_DIRは専用フォルダ
+    fs.mkdirSync(config.TMP_DIR, { recursive: true }); // OUTPUT_DIR指定時はその配下に作られる
 
     // ディスク容量待ちのキューを定期的に再評価する
     this.retryTimer = setInterval(() => {
@@ -48,9 +48,9 @@ class DownloadManager {
     this.retryTimer.unref();
   }
 
-  // 以下は websocket.js から呼ぶ
+  // 以下はwebsocket.jsから呼ぶ
 
-  // 入力を検証してキューに積む。検証に失敗したら、その id にエラーを返す
+  // 入力を検証してキューに積む。検証に失敗したら、そのidにエラーを返す
   enqueue(ws, { id, url, format }) {
     const reject = (message) => safeSend(ws, { type: 'error', id, message });
 
@@ -71,11 +71,11 @@ class DownloadManager {
     }
     if (this.queue.length >= config.MAX_QUEUE_SIZE) return reject('キューが満杯です。しばらくお待ちください');
 
-    // ws.jobs のキーはクライアントが付けた id (接続内でのみ一意)
+    // ws.jobsのキーはクライアントが付けたid (接続内でのみ一意)
     const job = {
       id, ws, fmt,
       videoUrl: target,
-      streams: fmt.streams, // 実際の本数は yt-dlp の出力から更新する
+      streams: fmt.streams, // 実際の本数はyt-dlpの出力から更新する
       state: 'queued',
       child: null, dir: null, dirName: null, expiry: null,
       stderrTail: '', stdoutBuffer: '',
@@ -89,7 +89,7 @@ class DownloadManager {
     this._pump();
   }
 
-  // 個別の停止。待機中なら取り除くだけ、実行中なら yt-dlp を止める
+  // 個別の停止。待機中なら取り除くだけ、実行中ならyt-dlpを止める
   stop(ws, id) {
     const job = ws.jobs.get(id);
     if (!job) return;
@@ -97,7 +97,7 @@ class DownloadManager {
     if (job.state === 'queued') {
       this.queue.splice(this.queue.indexOf(job), 1);
     } else if (job.state === 'running') {
-      killTree(job.child); // ディレクトリ削除は close ハンドラで行う
+      killTree(job.child); // ディレクトリ削除はcloseハンドラで行う
     } else {
       return; // done / 終了済みは何もしない
     }
@@ -120,7 +120,7 @@ class DownloadManager {
     ws.jobs.clear();
   }
 
-  // 終了時: 実行中の yt-dlp を止めて、作業フォルダを消す
+  // 終了時: 実行中のyt-dlpを止めて、作業フォルダを消す
   shutdown() {
     clearInterval(this.retryTimer);
     for (const job of this.running) killTree(job.child);
@@ -148,7 +148,7 @@ class DownloadManager {
     }
   }
 
-  // yt-dlp を起動し、出力の監視と終了時の処理を設定する
+  // yt-dlpを起動し、出力の監視と終了時の処理を設定する
   _start(job) {
     job.state = 'running';
     job.t0 = Date.now();
@@ -163,9 +163,9 @@ class DownloadManager {
       return this._fail(job, '作業ディレクトリを作成できませんでした');
     }
 
-    // --no-playlist: 展開は resolver で済んでいるので 1 本だけ取る
-    // --newline と --progress-template: 進捗を 1 行ずつ機械的に読むため
-    // --windows-filenames と --trim-filenames: どの OS でも安全で、長すぎないファイル名にする
+    // --no-playlist: 展開はresolverで済んでいるので 1 本だけ取る
+    // --newlineと --progress-template: 進捗を 1 行ずつ機械的に読むため
+    // --windows-filenamesと --trim-filenames: どのOSでも安全で、長すぎないファイル名にする
     // --no-mtime: 更新日時を元動画ではなく保存した時刻にする
     const args = [
       '--no-playlist', '--newline', '--no-mtime',
@@ -190,13 +190,13 @@ class DownloadManager {
       job.stderrTail = (job.stderrTail + chunk).slice(-4000); // 読み捨てるとパイプが詰まるため必ず消費する
     });
 
-    // 起動できなかった場合 (close は来ないことがある)
+    // 起動できなかった場合 (closeは来ないことがある)
     child.on('error', (err) => {
       if (job.state !== 'running') return;
       const message = err.code === 'ENOENT'
-        ? 'yt-dlp が見つかりません (YTDLP_PATH を確認してください)'
+        ? 'yt-dlpが見つかりません (YTDLP_PATHを確認してください)'
         : 'ダウンロードを開始できませんでした';
-      console.error('yt-dlp 起動エラー:', err.message);
+      console.error('yt-dlp起動エラー:', err.message);
       this._fail(job, message);
     });
 
@@ -215,8 +215,8 @@ class DownloadManager {
     });
   }
 
-  // yt-dlp の出力を 1 行ずつ解釈する (進捗、ストリーム数、後処理の開始)。
-  // 行の途中で chunk が切れることがあるので、末尾の未完成行は次回に持ち越す
+  // yt-dlpの出力を 1 行ずつ解釈する (進捗、ストリーム数、後処理の開始)。
+  // 行の途中でchunkが切れることがあるので、末尾の未完成行は次回に持ち越す
   _onStdout(job, chunk) {
     if (job.state !== 'running') return; // 停止後に届く残りの出力は無視
     const lines = (job.stdoutBuffer + chunk).split(/\r\n|\n|\r/);
@@ -249,7 +249,7 @@ class DownloadManager {
 
   /**
    * ストリームごとの進捗 (0-1) を、全体の進捗 (0-99%) に換算して通知する。値は単調増加。
-   * downloaded: 取得済みバイト数 (aria2c の進捗行のように不明な場合は null)
+   * downloaded: 取得済みバイト数 (aria2cの進捗行のように不明な場合はnull)
    */
   _applyProgress(job, fraction, downloaded) {
     const streams = job.streams;
@@ -283,7 +283,7 @@ class DownloadManager {
     };
   }
 
-  // 成功時の処理。成果物を確認し、保存先モードなら移動、ブラウザ経由なら配信用の URL を作る
+  // 成功時の処理。成果物を確認し、保存先モードなら移動、ブラウザ経由なら配信用のURLを作る
   _complete(job) {
     let files = [];
     try {
@@ -319,7 +319,7 @@ class DownloadManager {
     if (toFolder) {
       this._discard(job); // 作業フォルダを消し、ジョブの記録を解放する (保存先のファイルは残る)
     } else {
-      // ブラウザ経由: 一定時間後に削除。スロットは close 時点で解放済み
+      // ブラウザ経由: 一定時間後に削除。スロットはclose時点で解放済み
       job.expiry = setTimeout(() => this._discard(job), config.FILE_TTL_MS);
       job.expiry.unref();
     }
@@ -368,9 +368,9 @@ function uniquePath(dir, name) {
   return candidate;
 }
 
-// 空き容量が RESERVED_SPACE_BYTES を超えているか。調べられない環境では制限しない
+// 空き容量がRESERVED_SPACE_BYTESを超えているか。調べられない環境では制限しない
 function hasDiskSpace() {
-  // statfsSync は Node 18.15 以降
+  // statfsSyncはNode 18.15 以降
   if (typeof fs.statfsSync !== 'function') return true;
   try {
     const stats = fs.statfsSync(config.TMP_DIR);
@@ -380,7 +380,7 @@ function hasDiskSpace() {
   }
 }
 
-/** yt-dlp の stderr 末尾から利用者向けの短いメッセージを作る (詳細はログへ) */
+/** yt-dlpのstderr末尾から利用者向けの短いメッセージを作る (詳細はログへ) */
 function summarizeError(stderr) {
   const lines = stderr.trim().split('\n').filter(Boolean);
   if (lines.length > 0) console.error('yt-dlp error:', lines.slice(-3).join(' | '));

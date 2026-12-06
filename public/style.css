@@ -1,6 +1,6 @@
 /* 色・角丸・フォントの変数。見た目を変えるときはまずここを触る (ライト固定) */
 
-/* --p: サムネイルの「現像」の進捗。登録しておくと transition で滑らかに動く */
+/* --p: サムネイルの「現像」の進捗。登録しておくとtransitionで滑らかに動く */
 @property --p {
   syntax: '<percentage>';
   inherits: true;
@@ -41,7 +41,7 @@ body {
   min-height: 100vh;
 }
 
-/* JS が表示を切り替えるためのクラス */
+/* JSが表示を切り替えるためのクラス */
 .hidden { display: none !important; }
 
 /* 画面には出さず、読み上げにだけ残す */
@@ -115,7 +115,7 @@ select {
 }
 input::placeholder { color: var(--ink-soft); }
 
-/* select もブラウザ標準の丸い見た目をやめ、四角に揃える */
+/* selectもブラウザ標準の丸い見た目をやめ、四角に揃える */
 select {
   -webkit-appearance: none;
   appearance: none;
@@ -197,7 +197,7 @@ select {
 .item-content { display: flex; gap: 14px; padding: 12px 0; }
 
 /* サムネイル: 未ダウンロードの範囲だけモノクロにする。
-   ::after が backdrop-filter でモノクロ化する層で、左端を --p にして取得済みの範囲は覆わない */
+   ::afterがbackdrop-filterでモノクロ化する層で、左端を --pにして取得済みの範囲は覆わない */
 .item-thumbnail {
   position: relative;
   flex: 0 0 160px;
@@ -216,7 +216,7 @@ select {
   opacity: 0;
   pointer-events: none;
 }
-/* 待機・実行中は --p より右をモノクロに、失敗・停止は全体をモノクロにする */
+/* 待機・実行中は --pより右をモノクロに、失敗・停止は全体をモノクロにする */
 .item[data-status="queued"] .item-thumbnail::after,
 .item[data-status="waiting"] .item-thumbnail::after,
 .item[data-status="downloading"] .item-thumbnail::after,
@@ -232,6 +232,7 @@ select {
 .item-title {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-weight: 700;
@@ -312,7 +313,7 @@ select {
 .toast-confirm-buttons { display: flex; justify-content: flex-end; gap: 6px; }
 
 /* レスポンシブ */
-/* 720px 以下: 追加バーと一括操作を折り返す */
+/* 720px以下: 追加バーと一括操作を折り返す */
 @media (max-width: 720px) {
   .container { padding: 0 14px 32px; }
   #add-form { flex-wrap: wrap; }
@@ -323,7 +324,7 @@ select {
   .bulk-actions .btn { flex: 1 1 0; min-width: max-content; padding: 0 8px; }
 }
 
-/* 520px 以下: 行内のボタンをタイトルの下へ回す */
+/* 520px以下: 行内のボタンをタイトルの下へ回す */
 @media (max-width: 520px) {
   .chips { gap: 2px 12px; }
   .item-thumbnail { flex-basis: 104px; }

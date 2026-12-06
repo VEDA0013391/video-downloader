@@ -22,18 +22,18 @@
       </div>
     </header>
 
-    <!-- URL の追加。画面上部に固定される (style.css の .add-bar) -->
+    <!-- URLの追加。画面上部に固定される (style.cssの .add-bar) -->
     <div class="add-bar">
       <form id="add-form" autocomplete="off">
-        <label class="sr-only" for="url-input">動画・音声の URL</label>
-        <input type="text" id="url-input" placeholder="動画・音声の URL を貼り付け" required>
+        <label class="sr-only" for="url-input">動画・音声のURL</label>
+        <input type="text" id="url-input" placeholder="動画・音声のURLを貼り付け" required>
         <label class="sr-only" for="format-select">デフォルト形式</label>
         <select id="format-select"></select>
         <button type="submit" id="add-button" class="btn btn-primary">リストに追加</button>
       </form>
     </div>
 
-    <!-- 状態の絞り込み・検索・一括操作。data-filter は list-view.js の STATUS_FILTERS のキー -->
+    <!-- 状態の絞り込み・検索・一括操作。data-filterはlist-view.jsのSTATUS_FILTERSのキー -->
     <div class="toolbar">
       <div class="chips" role="group" aria-label="状態で絞り込み">
         <button type="button" class="chip" data-filter="all" aria-pressed="true">すべて <span class="chip-count">0</span></button>
@@ -50,24 +50,22 @@
       </div>
     </div>
 
-    <!-- 項目の行は、list-view.js が #item-template から作って追加する -->
+    <!-- 項目の行は、list-view.jsが #item-templateから作って追加する -->
     <ul id="request-list">
       <li class="empty-list" id="empty-message">
-        URL を貼り付けて追加します。YouTube をはじめ、yt-dlp が対応するサイトの動画・音声、プレイリストに対応しています。
+        URLを貼り付けて追加します。YouTubeをはじめ、yt-dlpが対応するサイトの動画・音声、プレイリストに対応しています。
       </li>
       <li class="empty-list hidden" id="no-match-message">条件に合う項目がありません</li>
     </ul>
 
-    <!-- 保存先モード (OUTPUT_DIR 指定時) のときだけ表示する -->
+    <!-- 保存先モード (OUTPUT_DIR指定時) のときだけ表示する -->
     <p id="save-location" class="save-location hidden"></p>
 
-    <footer class="copyright">
-      <small>&copy; 2026 Ryo (Based on psannetwork)</small>
-    </footer>
+    <footer class="copyright">©Psannetwork 2023-2026 YouTube Downloader. Written by psan.</footer>
   </div>
 
-  <!-- 1 項目分の行。ボタンは data-action で識別し、list-view.js がまとめて受ける。
-       CSP でインライン JS は使えないので onclick は書かない -->
+  <!-- 1 項目分の行。ボタンはdata-actionで識別し、list-view.jsがまとめて受ける。
+       CSPでインラインJSは使えないのでonclickは書かない -->
   <template id="item-template">
     <li class="item">
       <div class="item-content">

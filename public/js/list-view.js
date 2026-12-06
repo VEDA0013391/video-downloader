@@ -1,11 +1,11 @@
-// リストの描画。store の変更を購読し、行 (<li>) を更新する。
-// 状態は持たず DOM だけを扱う。ボタン操作は main.js へ委譲する。
+// リストの描画。storeの変更を購読し、行 (<li>) を更新する。
+// 状態は持たずDOMだけを扱う。ボタン操作はmain.jsへ委譲する。
 import { $, formatDuration, formatStats } from './utils.js';
 import { showToast } from './toast.js';
 import { fillFormatSelect } from './formats.js';
 import { subscribe, getItem, allItems, isActive, size } from './store.js';
 
-// 状態ごとの表示文言と色のクラス (色は style.css の .status-*)
+// 状態ごとの表示文言と色のクラス (色はstyle.cssの .status-*)
 const STATUS_VIEW = {
   idle:        { text: '待機中',     css: 'status-waiting' },
   queued:      { text: '順番待ち',   css: 'status-waiting' },
@@ -17,7 +17,7 @@ const STATUS_VIEW = {
   stopped:     { text: '停止',       css: 'status-error' },
 };
 
-// 件数チップの絞り込み条件 (index.html の data-filter と対応)
+// 件数チップの絞り込み条件 (index.htmlのdata-filterと対応)
 const STATUS_FILTERS = {
   all:     () => true,
   waiting: (item) => ['idle', 'queued', 'waiting'].includes(item.status),
@@ -33,7 +33,7 @@ let statusFilter = 'all';
 
 const list = () => $('#request-list');
 
-// index.html の #item-template から行を作る。サムネイルは読み込めなければ隠す
+// index.htmlの #item-templateから行を作る。サムネイルは読み込めなければ隠す
 function createRow(item) {
   const row = $('#item-template').content.firstElementChild.cloneNode(true);
   row.dataset.id = String(item.id);
@@ -78,7 +78,7 @@ function renderLinks(container, item) {
   container.replaceChildren();
 
   if (item.status === 'complete') {
-    // savedPath: 保存先モード / fileUrl: ブラウザ経由モード (/download/ 以外の URL はリンクにしない)
+    // savedPath: 保存先モード / fileUrl: ブラウザ経由モード (/download/以外のURLはリンクにしない)
     for (const file of item.files) {
       if (file.savedPath) {
         container.appendChild(savedFileRow(file.savedPath));
@@ -109,7 +109,7 @@ function renderRow(row, item) {
   const view = STATUS_VIEW[item.status];
   const active = isActive(item);
 
-  // CSS は data-status と --p を見て見た目を切り替える。--p はサムネイルの「現像」表現用の進捗
+  // CSSはdata-statusと --pを見て見た目を切り替える。--pはサムネイルの「現像」表現用の進捗
   row.dataset.status = item.status;
   row.style.setProperty('--p', `${item.status === 'complete' ? 100 : item.progress}%`);
 
@@ -173,9 +173,9 @@ function setStatusFilter(name) {
   applyFilters();
 }
 
-/** リストの描画と操作の受け口。状態は store から購読し、操作は handlers へ委譲する */
+/** リストの描画と操作の受け口。状態はstoreから購読し、操作はhandlersへ委譲する */
 export function initListView({ onAction, onFormatChange }) {
-  // store の変更 (追加・更新・削除) を行へ反映する
+  // storeの変更 (追加・更新・削除) を行へ反映する
   subscribe((type, item) => {
     if (type === 'add') {
       const row = createRow(item);
@@ -196,7 +196,7 @@ export function initListView({ onAction, onFormatChange }) {
     const button = event.target.closest('[data-action]');
     const row = button?.closest('li[data-id]');
     if (!row) return;
-    // コピーだけは画面内で完結するので main.js へは渡さない
+    // コピーだけは画面内で完結するのでmain.jsへは渡さない
     if (button.dataset.action === 'copy-path') {
       navigator.clipboard.writeText(button.dataset.path).then(
         () => showToast('保存先のパスをコピーしました', 'success'),
